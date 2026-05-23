@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSignal — Campus WiFi Heatmap</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; height: 100vh; background: #1a1a2e; color: #eee; }
+        #sidebar { width: 380px; min-width: 380px; overflow-y: auto; padding: 1rem; background: #16213e; border-right: 2px solid #0f3460; display: flex; flex-direction: column; gap: 0.75rem; }
+        #sidebar h1 { font-size: 1.4rem; background: linear-gradient(135deg, #00d2ff, #3a7bd5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        #sidebar .subtitle { font-size: 0.85rem; color: #a0a8c0; margin-bottom: 0.5rem; }
+        .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .filter-group label { font-size: 0.8rem; color: #8a92b0; }
+        .filter-group select, .filter-group input { background: #0f3460; color: #eee; border: 1px solid #1a4a7a; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.85rem; width: 100%; }
+        .filter-group .row { display: flex; gap: 0.5rem; width: 100%; }
+        .filter-group .row > * { flex: 1; }
+        #point-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+        .point-card { background: #1a2a4a; border-radius: 10px; padding: 0.65rem 0.9rem; cursor: pointer; border-left: 4px solid #3a7bd5; transition: all 0.15s; }
+        .point-card:hover { background: #1f3360; transform: translateX(3px); }
+        .point-card.active { border-left-color: #ffd700; background: #233a6a; }
+        .point-card .name { font-weight: 600; font-size: 0.95rem; }
+        .point-card .meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #8a92b0; margin-top: 0.2rem; }
+        .point-card .signal { font-weight: 600; }
+        .signal-strong { color: #4caf50; }
+        .signal-mid { color: #ff9800; }
+        .signal-weak { color: #f44336; }
+        #map { flex: 1; height: 100%; }
+        .add-form { background: #0a1a2e; border-radius: 10px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid #1a4a7a; }
+        .add-form h3 { font-size: 0.9rem; color: #00d2ff; }
+        .add-form .row { display: flex; gap: 0.4rem; }
+        .add-form input, .add-form select { background: #0f3460; color: #eee; border: 1px solid #1a4a7a; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.8rem; flex: 1; }
+        .add-form button { background: #3a7bd5; color: white; border: none; padding: 0.4rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        .add-form button:hover { background: #4a8be5; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a1a2e; }
+        ::-webkit-scrollbar-thumb { background: #3a7bd5; border-radius: 4px; }
+        @media (max-width: 800px) { #sidebar { width: 100%; min-width: unset; max-height: 50vh; border-right: none; border-bottom: 2px solid #0f3460; } body { flex-direction: column; } #map { height: 50vh; } }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h1>📶 DevSignal</h1>
+        <div class="subtitle">Campus WiFi coverage · crowdsourced in real time</div>
+        
+        <div class="filter-group">
+            <label>Category</label>
+            <select id="filter-category">
+                <option value="all">All</option>
+                <option value="building">Building</option>
+                <option value="outdoor">Outdoor</option>
+            </select>
+            <div class="row">
+                <div>
+                    <label>Min signal (dBm)</label>
+                    <input type="number" id="filter-min" value="-100" step="5">
+                </div>
+                <div>
+                    <label>Max signal</label>
+                    <input type="number" id="filter-max" value="0" step="5">
+                </div>
+            </div>
+        </div>
+        
+        <div id="point-list"></div>
+        
+        <div class="add-form">
+            <h3>➕ Add Reading</h3>
+            <div class="row">
+                <input type="text" id="add-name" placeholder="Location name">
+                <input type="number" id="add-signal" placeholder="Signal (dBm)" value="-60">
+            </div>
+            <div class="row">
+                <select id="add-category">
+                    <option value="building">Building</option>
+                    <option value="outdoor">Outdoor</option>
+                </select>
+                <button id="add-btn">Add Point</button>
+            </div>
+            <div style="font-size:0.75rem; color:#8a92b0;">Click on map to set position, or use current center</div>
+        </div>
+    </div>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/main.js"></script>
+</body>
+</html>
+<!-- works -->
